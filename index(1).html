@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adil Taguia — Portfolio BTS SIO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Syne:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Syne', sans-serif;
+      --bg: #0e0e10;
+      --bg2: #161618;
+      --bg3: #1e1e21;
+      --bg4: #252528;
+      --txt: #f0f0f0;
+      --txt2: #888;
+      --txt3: #555;
+      --border: rgba(255,255,255,0.07);
+      --border2: rgba(255,255,255,0.12);
+      --accent: #3b82f6;
+      --accent2: #1d4ed8;
+      --accent-dim: rgba(59,130,246,0.12);
+      --green: #22c55e;
+      --green-dim: rgba(34,197,94,0.12);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--txt);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      height: 52px;
+      background: rgba(14,14,16,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dots { display: flex; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+    .brand-name {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--txt2);
+      letter-spacing: 0.5px;
+      margin-left: 4px;
+    }
+
+    .topbar-nav {
+      display: flex;
+      gap: 2px;
+    }
+    .nav-btn {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--txt2);
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      transition: all 0.15s;
+    }
+    .nav-btn:hover { background: var(--bg3); color: var(--txt); }
+    .nav-btn.active { background: var(--accent-dim); color: var(--accent); }
+
+    /* ── LAYOUT ── */
+    .layout {
+      display: flex;
+      margin-top: 52px;
+      min-height: calc(100vh - 52px);
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 220px;
+      flex-shrink: 0;
+      border-right: 0.5px solid var(--border);
+      background: var(--bg2);
+      padding: 24px 0;
+      position: fixed;
+      top: 52px;
+      bottom: 0;
+      left: 0;
+      overflow-y: auto;
+      display: none;
+    }
+    .sidebar.visible { display: block; }
+    .sidebar-label {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--txt3);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 0 20px;
+      margin-bottom: 8px;
+    }
+    .week-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px;
+      margin: 0 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--txt2);
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .week-item:hover { background: var(--bg3); color: var(--txt); }
+    .week-item.active { background: var(--accent-dim); color: var(--accent); }
+    .week-item svg { width: 13px; height: 13px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 2; }
+    .week-badge {
+      margin-left: auto;
+      font-size: 9px;
+      background: var(--bg4);
+      padding: 1px 6px;
+      border-radius: 3px;
+      color: var(--txt3);
+    }
+    .week-item.active .week-badge { background: rgba(59,130,246,0.2); color: var(--accent); }
+    .week-item.done .week-badge { background: var(--green-dim); color: var(--green); }
+
+    /* ── MAIN CONTENT ── */
+    .main {
+      flex: 1;
+      margin-left: 0;
+      padding: 48px 56px;
+      max-width: 860px;
+    }
+    .main.with-sidebar { margin-left: 220px; }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ── PAGE HEADER ── */
+    .page-eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .page-title {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--txt);
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+    .page-subtitle {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--txt2);
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--txt3);
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+    /* ── ABOUT ── */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .info-item { display: flex; flex-direction: column; gap: 4px; }
+    .info-label {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--txt3);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .info-val {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--txt);
+    }
+
+    .avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 12px;
+      background: var(--accent-dim);
+      border: 1px solid rgba(59,130,246,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 20px;
+      font-family: var(--mono);
+      letter-spacing: -1px;
+    }
+
+    .bio-text {
+      font-size: 15px;
+      color: var(--txt2);
+      line-height: 1.75;
+    }
+
+    /* ── PROGRESS ── */
+    .progress-wrap {
+      background: var(--bg4);
+      border-radius: 4px;
+      height: 4px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 4px;
+      transition: width 0.6s ease;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
+    .progress-meta span {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--txt3);
+    }
+
+    /* ── SKILLS ── */
+    .skills-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .skill-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 12px;
+      border-radius: 5px;
+      background: var(--bg3);
+      border: 0.5px solid var(--border);
+      color: var(--txt2);
+    }
+    .skill-tag.accent {
+      background: var(--accent-dim);
+      border-color: rgba(59,130,246,0.3);
+      color: var(--accent);
+    }
+
+    /* ── PROJECTS ── */
+    .project-card {
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 14px;
+      transition: border-color 0.15s;
+    }
+    .project-card:hover { border-color: var(--border2); }
+    .project-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 12px;
+    }
+    .project-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--txt);
+    }
+    .project-year {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--txt3);
+      padding: 3px 8px;
+      background: var(--bg4);
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .project-desc {
+      font-size: 13px;
+      color: var(--txt2);
+      line-height: 1.65;
+      margin-bottom: 12px;
+    }
+    .project-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .project-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--bg4);
+      color: var(--txt3);
+      border: 0.5px solid var(--border);
+    }
+
+    /* ── STAGE ── */
+    .week-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .week-eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .week-title { font-size: 22px; font-weight: 700; color: var(--txt); }
+    .week-dates {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--txt2);
+      margin-top: 4px;
+    }
+    .status-pill {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 5px 12px;
+      border-radius: 5px;
+      border: 0.5px solid;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    .pill-upcoming { background: var(--bg3); color: var(--txt3); border-color: var(--border); }
+    .pill-current { background: var(--accent-dim); color: var(--accent); border-color: rgba(59,130,246,0.3); }
+    .pill-done { background: var(--green-dim); color: var(--green); border-color: rgba(34,197,94,0.3); }
+
+    .summary-area {
+      width: 100%;
+      background: var(--bg3);
+      border: 0.5px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: var(--sans);
+      font-size: 14px;
+      color: var(--txt);
+      resize: vertical;
+      min-height: 90px;
+      outline: none;
+      line-height: 1.75;
+      transition: border-color 0.15s;
+    }
+    .summary-area:focus { border-color: var(--accent); }
+    .summary-area::placeholder { color: var(--txt3); }
+
+    .btn-primary {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 7px 16px;
+      border-radius: 6px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: opacity 0.15s;
+      margin-top: 10px;
+    }
+    .btn-primary:hover { opacity: 0.85; }
+
+    .save-confirm {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--green);
+      margin-left: 10px;
+      display: none;
+    }
+
+    .week-nav-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 0.5px solid var(--border);
+    }
+    .btn-ghost {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 7px 16px;
+      border-radius: 6px;
+      border: 0.5px solid var(--border);
+      background: transparent;
+      color: var(--txt2);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-ghost:disabled { opacity: 0.25; cursor: not-allowed; }
+    .btn-ghost svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+    /* ── HERO (about) ── */
+    .hero-section {
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      margin-bottom: 32px;
+      padding-bottom: 32px;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .hero-text { flex: 1; }
+    .hero-name {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--txt);
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+    .hero-role {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+    }
+
+    /* ── FOOTER ── */
+    .footer {
+      margin-top: 64px;
+      padding: 24px 0;
+      border-top: 0.5px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--txt3);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .topbar { padding: 0 16px; }
+      .topbar-nav .nav-btn { padding: 6px 10px; font-size: 10px; }
+      .main { padding: 32px 20px; }
+      .main.with-sidebar { margin-left: 0; }
+      .sidebar { display: none !important; }
+      .info-grid { grid-template-columns: 1fr; }
+      .hero-section { flex-direction: column; }
+      .page-title { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <div class="dots">
+      <div class="dot dot-r"></div>
+      <div class="dot dot-y"></div>
+      <div class="dot dot-g"></div>
+    </div>
+    <span class="brand-name">adil_taguia.portfolio</span>
+  </div>
+  <nav class="topbar-nav">
+    <button class="nav-btn active" onclick="showPage('stage')">suivi de stage</button>
+    <button class="nav-btn" onclick="showPage('about')">à propos</button>
+    <button class="nav-btn" onclick="showPage('projects')">projets</button>
+    <button class="nav-btn" onclick="showPage('competences')">compétences</button>
+  </nav>
+</header>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar visible" id="sidebar">
+    <div class="sidebar-label" style="margin-bottom:12px">Semaines</div>
+    <div id="week-nav"></div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main with-sidebar" id="main-content">
+
+    <!-- ── PAGE : SUIVI DE STAGE ── -->
+    <div class="page active" id="page-stage">
+      <div id="week-view"></div>
+    </div>
+
+    <!-- ── PAGE : À PROPOS ── -->
+    <div class="page" id="page-about">
+      <div class="page-eyebrow">// profil</div>
+      <h1 class="page-title">À propos</h1>
+      <p class="page-subtitle">Étudiant BTS SIO SLAM — Lycée Georges Brassens, Lyon</p>
+
+      <div class="hero-section">
+        <div class="avatar">AT</div>
+        <div class="hero-text">
+          <div class="hero-name">Adil Taguia</div>
+          <div class="hero-role">// BTS SIO SLAM · 2025 – 2027</div>
+          <p class="bio-text" style="margin-top:14px">
+            Étudiant en BTS SIO option SLAM au Lycée Georges Brassens. Passionné par le développement logiciel et les nouvelles technologies. Ce portfolio présente mon parcours, mes projets et le suivi de mon stage du 18 mai au 3 juillet 2025.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          identité
+        </div>
+        <div class="info-grid">
+          <div class="info-item"><span class="info-label">prénom</span><span class="info-val">Adil</span></div>
+          <div class="info-item"><span class="info-label">nom</span><span class="info-val">Taguia</span></div>
+          <div class="info-item"><span class="info-label">formation</span><span class="info-val">BTS SIO — SLAM</span></div>
+          <div class="info-item"><span class="info-label">établissement</span><span class="info-val">Lycée Georges Brassens</span></div>
+          <div class="info-item"><span class="info-label">ville</span><span class="info-val">Lyon, France</span></div>
+          <div class="info-item"><span class="info-label">année</span><span class="info-val">2025 – 2027</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          avancement du stage
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-fill" id="progress-bar" style="width:0%"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="progress-label">0 semaine terminée</span>
+          <span>7 semaines · 18 mai → 3 juil. 2025</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PAGE : PROJETS ── -->
+    <div class="page" id="page-projects">
+      <div class="page-eyebrow">// réalisations</div>
+      <h1 class="page-title">Projets</h1>
+      <p class="page-subtitle">Projets réalisés en formation et en stage</p>
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="project-name">Projet BTS — Application de gestion</div>
+          <span class="project-year">2025</span>
+        </div>
+        <p class="project-desc">Application web de gestion développée dans le cadre du BTS SIO. Complète cette description avec les détails de ton projet.</p>
+        <div class="project-tags">
+          <span class="project-tag">PHP</span>
+          <span class="project-tag">MySQL</span>
+          <span class="project-tag">HTML/CSS</span>
+          <span class="project-tag">JavaScript</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="project-name">Projet stage — À compléter</div>
+          <span class="project-year">2025</span>
+        </div>
+        <p class="project-desc">Décris ici le ou les projets réalisés pendant ton stage.</p>
+        <div class="project-tags">
+          <span class="project-tag">À renseigner</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PAGE : COMPÉTENCES ── -->
+    <div class="page" id="page-competences">
+      <div class="page-eyebrow">// stack</div>
+      <h1 class="page-title">Compétences</h1>
+      <p class="page-subtitle">Langages, outils et technologies maîtrisés</p>
+
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          développement
+        </div>
+        <div class="skills-wrap">
+          <span class="skill-tag accent">HTML / CSS</span>
+          <span class="skill-tag accent">JavaScript</span>
+          <span class="skill-tag accent">PHP</span>
+          <span class="skill-tag accent">SQL</span>
+          <span class="skill-tag">Python</span>
+          <span class="skill-tag">Java</span>
+          <span class="skill-tag">C#</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          outils & environnements
+        </div>
+        <div class="skills-wrap">
+          <span class="skill-tag accent">Git / GitHub</span>
+          <span class="skill-tag accent">VS Code</span>
+          <span class="skill-tag">Linux</span>
+          <span class="skill-tag">Windows Server</span>
+          <span class="skill-tag">VMware</span>
+          <span class="skill-tag">MySQL / PhpMyAdmin</span>
+          <span class="skill-tag">Cisco Packet Tracer</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          méthodes & soft skills
+        </div>
+        <div class="skills-wrap">
+          <span class="skill-tag">Méthode Agile / Scrum</span>
+          <span class="skill-tag">Analyse & conception (UML)</span>
+          <span class="skill-tag">Travail en équipe</span>
+          <span class="skill-tag">Documentation technique</span>
+          <span class="skill-tag">Veille technologique</span>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <span>Adil Taguia · BTS SIO SLAM · 2025 – 2027</span>
+      <span>Lycée Georges Brassens, Lyon</span>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+  const weeks = [
+    { num: 1, dates: "18 – 23 mai 2025",       status: "done",    summary: "Mise en place de l'environnement de travail et introduction au système et au fonctionnement de l'entreprise. Organisation de l'emploi du temps et des tâches à effectuer pour le reste du stage." },
+    { num: 2, dates: "26 – 30 mai 2025",       status: "upcoming" },
+    { num: 3, dates: "2 – 6 juin 2025",        status: "done",    summary: "Familiarisation avec un nouveau logiciel utilisé par l'entreprise, en y rentrant les données de l'entreprise." },
+    { num: 4, dates: "9 – 13 juin 2025",       status: "done",    summary: "Synchronisation et débogage du logiciel." },
+    { num: 5, dates: "16 – 20 juin 2025",      status: "done",    summary: "Synchronisation et débogage du logiciel." },
+    { num: 6, dates: "23 – 27 juin 2025",      status: "upcoming" },
+    { num: 7, dates: "30 juin – 3 juil. 2025", status: "upcoming" }
+  ];
+
+  let currentWeek = 0;
+
+  function getSummary(i) {
+    return localStorage.getItem('summary_' + i) || '';
+  }
+  function setSummary(i, val) {
+    localStorage.setItem('summary_' + i, val);
+  }
+
+  // ── ICONS ──
+  const iconCircle    = `<svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2"><circle cx="12" cy="12" r="10"/></svg>`;
+  const iconCheck     = `<svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
+  const iconDot       = `<svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>`;
+  const iconArrowL    = `<svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`;
+  const iconArrowR    = `<svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`;
+  const iconFile      = `<svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
+
+  function renderNav() {
+    const nav = document.getElementById('week-nav');
+    nav.innerHTML = '';
+    weeks.forEach((w, i) => {
+      const el = document.createElement('div');
+      const icon = w.status === 'done' ? iconCheck : w.status === 'current' ? iconDot : iconCircle;
+      const badge = w.status === 'done' ? 'ok' : w.status === 'current' ? 'en cours' : '—';
+      el.className = 'week-item' + (i === currentWeek ? ' active' : '') + (w.status === 'done' ? ' done' : '');
+      el.innerHTML = icon + ` S${w.num} <span class="week-badge">${badge}</span>`;
+      el.onclick = () => { currentWeek = i; renderWeek(); renderNav(); };
+      nav.appendChild(el);
+    });
+  }
+
+  function renderWeek() {
+    const w = weeks[currentWeek];
+    const val = getSummary(currentWeek) || w.summary || '';
+    const pillClass = w.status === 'done' ? 'pill-done' : w.status === 'current' ? 'pill-current' : 'pill-upcoming';
+    const pillLabel = w.status === 'done' ? 'Terminée' : w.status === 'current' ? 'En cours' : 'À venir';
+    const prevDis = currentWeek === 0 ? 'disabled' : '';
+    const nextDis = currentWeek === weeks.length - 1 ? 'disabled' : '';
+
+    document.getElementById('week-view').innerHTML = `
+      <div class="page-eyebrow">// suivi de stage</div>
+      <h1 class="page-title">Semaine ${w.num}</h1>
+      <p class="page-subtitle">${w.dates} &nbsp;·&nbsp; 18 mai → 3 juil. 2025</p>
+
+      <div class="week-header">
+        <div>
+          <div class="week-eyebrow">// semaine_${String(w.num).padStart(2,'0')}</div>
+          <div class="week-title">Semaine ${w.num}</div>
+          <div class="week-dates">${w.dates}</div>
+        </div>
+        <span class="status-pill ${pillClass}">${pillLabel}</span>
+      </div>
+
+      <div class="card">
+        <div class="card-title">${iconFile} résumé de la semaine</div>
+        <textarea class="summary-area" id="summary-input" placeholder="Écris 2 à 3 lignes sur cette semaine...">${val}</textarea>
+        <div style="display:flex;align-items:center">
+          <button class="btn-primary" onclick="saveSummary()">enregistrer</button>
+          <span class="save-confirm" id="save-confirm">✓ enregistré</span>
+        </div>
+      </div>
+
+      <div class="week-nav-btns">
+        <button class="btn-ghost" ${prevDis} onclick="navigate(-1)">${iconArrowL} précédent</button>
+        <button class="btn-ghost" ${nextDis} onclick="navigate(1)">suivant ${iconArrowR}</button>
+      </div>
+    `;
+    updateProgress();
+  }
+
+  function saveSummary() {
+    setSummary(currentWeek, document.getElementById('summary-input').value);
+    const c = document.getElementById('save-confirm');
+    c.style.display = 'inline';
+    setTimeout(() => c.style.display = 'none', 2000);
+  }
+
+  function navigate(dir) {
+    currentWeek = Math.max(0, Math.min(weeks.length - 1, currentWeek + dir));
+    renderWeek(); renderNav();
+  }
+
+  function updateProgress() {
+    const done = weeks.filter(w => w.status === 'done').length;
+    const pct = Math.round((done / weeks.length) * 100);
+    const bar = document.getElementById('progress-bar');
+    const lbl = document.getElementById('progress-label');
+    if (bar) bar.style.width = pct + '%';
+    if (lbl) lbl.textContent = done + ' semaine' + (done > 1 ? 's terminées' : ' terminée');
+  }
+
+  function showPage(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    document.querySelector(`[onclick="showPage('${page}')"]`).classList.add('active');
+
+    const sidebar = document.getElementById('sidebar');
+    const main = document.getElementById('main-content');
+    if (page === 'stage') {
+      sidebar.classList.add('visible');
+      main.classList.add('with-sidebar');
+    } else {
+      sidebar.classList.remove('visible');
+      main.classList.remove('with-sidebar');
+    }
+  }
+
+  renderNav();
+  renderWeek();
+</script>
+</body>
+</html>
